@@ -31,6 +31,20 @@ fn drop_full_shared() {
 }
 
 #[test]
+fn sync_channel_sender_state_after_receiver_drop() {
+    let (tx, rx) = sync_channel(3);
+    tx.send(1).unwrap();
+    tx.send(2).unwrap();
+    tx.send(3).unwrap();
+
+    drop(rx);
+
+    assert_eq!(tx.len(), 0);
+    assert!(tx.is_empty());
+    assert!(!tx.is_full());
+}
+
+#[test]
 fn smoke_shared() {
     let (tx, rx) = channel::<i32>();
     tx.send(1).unwrap();

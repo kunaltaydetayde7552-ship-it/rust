@@ -529,6 +529,8 @@ impl<T> Channel<T> {
                 }
             // If the tail equals the head, that means the channel is empty.
             } else if tail == head {
+                // Publish the final head so senders observe that all messages were dropped.
+                self.head.store(head, Ordering::Release);
                 return;
             // Otherwise, a sender is about to write into the slot, so we need
             // to wait for it to update the stamp.
